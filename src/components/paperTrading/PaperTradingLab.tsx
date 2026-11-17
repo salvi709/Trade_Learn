@@ -179,8 +179,8 @@ export const PaperTradingLab: React.FC<PaperTradingProps> = ({
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0 font-mono text-[11px]">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+        <div className="flex items-center gap-1.5 self-start sm:self-auto shrink-0 font-mono text-[11px]">
+          <TrendingUp className="w-3.5 h-3.5 text-[#0D6847] dark:text-emerald-400" />
           <span className="theme-secondary-text font-medium">Virtual Exchange Active</span>
         </div>
       </div>
@@ -192,7 +192,7 @@ export const PaperTradingLab: React.FC<PaperTradingProps> = ({
       >
         <div className="pt-2 lg:pt-0 lg:px-3 first:pt-0 first:px-0">
           <span className="text-[11px] font-mono uppercase tracking-wider theme-muted-text block mb-1">Total Net Worth</span>
-          <div className="text-xl sm:text-2xl font-bold font-mono theme-main-text tracking-tight">
+          <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums theme-main-text tracking-tight">
             ₹{totalPortfolioNetWorth.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
           </div>
           <span className="text-[11px] theme-muted-text mt-0.5 block">Cash + stock value</span>
@@ -200,7 +200,7 @@ export const PaperTradingLab: React.FC<PaperTradingProps> = ({
 
         <div className="pt-2 lg:pt-0 lg:px-4">
           <span className="text-[11px] font-mono uppercase tracking-wider theme-muted-text block mb-1">Virtual Cash</span>
-          <div className="text-xl sm:text-2xl font-bold font-mono theme-primary-text tracking-tight">
+          <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums theme-primary-text tracking-tight">
             ₹{portfolio.virtualCash.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
           </div>
           <span className="text-[11px] theme-muted-text mt-0.5 block">Available liquidity</span>
@@ -208,7 +208,7 @@ export const PaperTradingLab: React.FC<PaperTradingProps> = ({
 
         <div className="pt-2 lg:pt-0 lg:px-4">
           <span className="text-[11px] font-mono uppercase tracking-wider theme-muted-text block mb-1">Holdings Value</span>
-          <div className="text-xl sm:text-2xl font-bold font-mono theme-main-text tracking-tight">
+          <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums theme-main-text tracking-tight">
             ₹{totalEquityHoldingsValue.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
           </div>
           <span className="text-[11px] theme-muted-text mt-0.5 block">
@@ -218,7 +218,7 @@ export const PaperTradingLab: React.FC<PaperTradingProps> = ({
 
         <div className="pt-2 lg:pt-0 lg:px-4">
           <span className="text-[11px] font-mono uppercase tracking-wider theme-muted-text block mb-1">Unrealized P&L</span>
-          <div className={`text-xl sm:text-2xl font-bold font-mono tracking-tight ${totalUnrealizedPnL >= 0 ? 'theme-positive-text' : 'theme-negative-text'}`}>
+          <div className={`text-xl sm:text-2xl font-bold font-mono tabular-nums tracking-tight ${totalUnrealizedPnL >= 0 ? 'theme-positive-text' : 'theme-negative-text'}`}>
             {totalUnrealizedPnL >= 0 ? '+' : ''}₹{totalUnrealizedPnL.toLocaleString('en-IN', { maximumFractionDigits: 2 })}
           </div>
           <span className="text-[11px] theme-muted-text mt-0.5 block">
@@ -265,7 +265,7 @@ export const PaperTradingLab: React.FC<PaperTradingProps> = ({
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-xl font-bold theme-main-text font-heading">{selectedStock.name}</h3>
-                  <span className="text-xs font-mono bg-[#0D6847]/15 text-emerald-500 px-2 py-0.5 rounded font-bold border border-emerald-500/30">
+                  <span className="text-xs font-mono bg-[#0D6847]/10 dark:bg-[#0D6847]/15 text-[#0D6847] dark:text-emerald-400 px-2 py-0.5 rounded font-bold border border-[#0D6847]/25 dark:border-emerald-500/30">
                     {selectedStock.symbol}
                   </span>
                 </div>

@@ -339,14 +339,14 @@ export const NavigationLayout: React.FC<NavigationLayoutProps> = ({
             onClick={() => handleNavClick('admin')}
             className={`px-2.5 py-1.5 rounded-xl border flex items-center gap-1.5 text-xs font-semibold cursor-pointer transition-colors ${
               currentTab === 'admin'
-                ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-500 font-bold'
+                ? 'bg-[#0D6847]/15 dark:bg-emerald-500/20 border-[#0D6847]/40 dark:border-emerald-500/50 text-[#0D6847] dark:text-emerald-400 font-bold'
                 : isOwner
-                ? 'theme-surface-subtle border-emerald-500/40 text-emerald-500 font-bold'
+                ? 'theme-surface-subtle border-[#0D6847]/35 dark:border-emerald-500/40 text-[#0D6847] dark:text-emerald-400 font-bold'
                 : 'theme-surface-subtle theme-border theme-secondary-text'
             }`}
             title="Open Admin Command Portal"
           >
-            <ShieldAlert className="w-3.5 h-3.5 text-emerald-500" />
+            <ShieldAlert className="w-3.5 h-3.5 text-[#0D6847] dark:text-emerald-400" />
             <span className="font-bold">Admin</span>
           </button>
 
@@ -556,9 +556,9 @@ export const NavigationLayout: React.FC<NavigationLayoutProps> = ({
               isSidebarCollapsed ? 'p-2.5' : 'py-2.5 px-3'
             } ${
               currentTab === 'admin'
-                ? 'bg-emerald-500/20 border-emerald-500/60 text-emerald-500 font-bold ring-1 ring-emerald-500/30'
+                ? 'bg-[#0D6847]/15 dark:bg-emerald-500/20 border-[#0D6847]/45 dark:border-emerald-500/60 text-[#0D6847] dark:text-emerald-400 font-bold ring-1 ring-emerald-500/25'
                 : isOwner
-                ? 'theme-surface-subtle hover:theme-card border-emerald-500/40 text-emerald-500 hover:border-emerald-500 font-bold'
+                ? 'theme-surface-subtle hover:theme-card border-[#0D6847]/35 dark:border-emerald-500/40 text-[#0D6847] dark:text-emerald-400 hover:border-[#0D6847] font-bold'
                 : 'theme-surface-subtle hover:theme-card theme-border theme-secondary-text'
             } ${
               isSidebarCollapsed ? 'flex flex-col items-center gap-1' : 'flex items-center justify-between'
@@ -569,15 +569,15 @@ export const NavigationLayout: React.FC<NavigationLayoutProps> = ({
               <>
                 <span className={`p-1.5 rounded-xl shrink-0 transition-colors ${
                   currentTab === 'admin' 
-                    ? 'bg-emerald-500/30 text-emerald-500' 
+                    ? 'bg-[#0D6847]/20 dark:bg-emerald-500/30 text-[#0D6847] dark:text-emerald-400' 
                     : isOwner 
-                    ? 'bg-emerald-500/15 text-emerald-500 group-hover:bg-emerald-500/25' 
+                    ? 'bg-[#0D6847]/10 dark:bg-emerald-500/15 text-[#0D6847] dark:text-emerald-400 group-hover:bg-[#0D6847]/20' 
                     : 'theme-surface-elevated theme-secondary-text'
                 }`}>
                   <ShieldAlert className="w-4 h-4" />
                 </span>
                 <span className={`text-[8px] font-mono font-bold px-1 py-0.5 rounded uppercase tracking-wider ${
-                  isOwner ? 'bg-emerald-500/20 text-emerald-500' : 'theme-surface-elevated theme-muted-text'
+                  isOwner ? 'bg-[#0D6847]/15 dark:bg-emerald-500/20 text-[#0D6847] dark:text-emerald-400' : 'theme-surface-elevated theme-muted-text'
                 }`}>
                   {isOwner ? '✓' : 'A'}
                 </span>
@@ -587,9 +587,9 @@ export const NavigationLayout: React.FC<NavigationLayoutProps> = ({
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className={`p-1.5 rounded-xl shrink-0 transition-colors ${
                     currentTab === 'admin' 
-                      ? 'bg-emerald-500/30 text-emerald-500' 
+                      ? 'bg-[#0D6847]/20 dark:bg-emerald-500/30 text-[#0D6847] dark:text-emerald-400' 
                       : isOwner 
-                      ? 'bg-emerald-500/15 text-emerald-500 group-hover:bg-emerald-500/25' 
+                      ? 'bg-[#0D6847]/10 dark:bg-emerald-500/15 text-[#0D6847] dark:text-emerald-400 group-hover:bg-[#0D6847]/20' 
                       : 'theme-surface-elevated theme-secondary-text'
                   }`}>
                     <ShieldAlert className="w-4 h-4" />
@@ -597,12 +597,12 @@ export const NavigationLayout: React.FC<NavigationLayoutProps> = ({
                   <div className="text-left min-w-0">
                     <div className="text-xs font-bold truncate">Admin Command Portal</div>
                     <div className="text-[10px] theme-muted-text font-mono truncate">
-                      {isOwner ? '⚡ Owner Verified' : 'Restricted (Owner)'}
+                      {isOwner ? 'Owner Verified' : 'Restricted (Owner)'}
                     </div>
                   </div>
                 </div>
                 <span className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded uppercase tracking-wider shrink-0 ${
-                  isOwner ? 'bg-emerald-500/20 text-emerald-500' : 'theme-surface-elevated theme-muted-text'
+                  isOwner ? 'bg-[#0D6847]/15 dark:bg-emerald-500/20 text-[#0D6847] dark:text-emerald-400' : 'theme-surface-elevated theme-muted-text'
                 }`}>
                   {isOwner ? 'Live' : 'Admin'}
                 </span>

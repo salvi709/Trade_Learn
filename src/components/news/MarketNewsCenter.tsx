@@ -174,8 +174,7 @@ export const MarketNewsCenter: React.FC = () => {
       <div className="border-b-2 border-slate-900/15 dark:border-slate-800 pb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-mono uppercase tracking-wider">
-            <span className="inline-flex items-center gap-1.5 text-[#0D6847] dark:text-emerald-400 font-bold">
-              <span className="w-2 h-2 rounded-full bg-[#0D6847] dark:bg-emerald-400 animate-pulse" />
+            <span className="text-[#0D6847] dark:text-emerald-400 font-bold">
               Daily Market Dispatch
             </span>
             <span className="theme-muted-text">&bull;</span>
@@ -541,18 +540,11 @@ export const MarketNewsCenter: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {gridStories.map((story) => {
-                  const sentimentAccent =
-                    story.sentiment === 'POSITIVE'
-                      ? 'border-l-[#0D6847] dark:border-l-emerald-500'
-                      : story.sentiment === 'NEGATIVE'
-                      ? 'border-l-[#B82E3B] dark:border-l-rose-500'
-                      : 'border-l-slate-300 dark:border-l-slate-700';
-
                   return (
                     <article
                       key={story.id}
                       onClick={() => setActiveArticle(story)}
-                      className={`p-5 rounded-2xl theme-card border theme-border border-l-4 ${sentimentAccent} hover:border-[#0D6847]/50 dark:hover:border-emerald-500/40 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 cursor-pointer group flex flex-col justify-between space-y-3`}
+                      className="p-5 rounded-2xl theme-card border theme-border hover:border-[#0D6847]/50 dark:hover:border-emerald-500/40 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 cursor-pointer group flex flex-col justify-between space-y-3"
                     >
                       <div className="space-y-2">
                         {/* Quiet Unboxed Metadata Line */}

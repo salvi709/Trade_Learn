@@ -393,8 +393,8 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
       >
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-mono">
-            <span className="text-[#0D6847] dark:text-[#10B981] font-bold uppercase tracking-wider">
-              WORKSPACE // INSTITUTIONAL LEARNING LAB
+            <span className="text-[#0D6847] dark:text-[#10B981] font-bold tracking-wide">
+              Workspace · Institutional Learning Lab
             </span>
             <span className="theme-muted-text">·</span>
             <span className="theme-muted-text">Stage {currentModule.levelNumber} Active</span>
@@ -409,14 +409,14 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
 
         {/* Live Status Indicators */}
         <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border theme-border theme-surface-subtle text-xs font-mono">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="theme-secondary-text font-medium">Virtual Exchange Live</span>
+          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border theme-border theme-surface-subtle text-xs font-mono">
+            <TrendingUp className="w-3.5 h-3.5 text-[#0D6847] dark:text-emerald-400" />
+            <span className="theme-secondary-text font-medium whitespace-nowrap">Virtual Exchange Active</span>
           </div>
           <button
             type="button"
             onClick={() => onNavigateTab('roadmap')}
-            className="px-3 py-1.5 rounded-xl border theme-border theme-surface-subtle hover:theme-card text-xs font-mono font-semibold theme-main-text transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-xl border theme-border theme-surface-subtle hover:theme-card text-xs font-mono font-semibold theme-main-text transition-colors cursor-pointer whitespace-nowrap shrink-0"
           >
             {completedModulesCount}/{modules.length} Stages Mastered
           </button>
@@ -443,11 +443,11 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
               <span className="text-[11px] font-mono tracking-wider theme-muted-text font-semibold uppercase">
                 {card.label}
               </span>
-              <ArrowUpRight className="w-3.5 h-3.5 theme-muted-text group-hover:text-emerald-400 transition-colors" />
+              <ArrowUpRight className="w-3.5 h-3.5 theme-muted-text group-hover:text-[#0D6847] dark:group-hover:text-emerald-400 transition-colors" />
             </div>
 
             <div className="flex items-baseline justify-between gap-2 mb-2">
-              <div className="text-2xl sm:text-3xl font-extrabold font-mono theme-main-text tracking-tight">
+              <div className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums theme-main-text tracking-tight">
                 {card.value}
               </div>
               {/* Mini Sparkline SVG */}
@@ -456,7 +456,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
                   <path
                     d={card.sparkline}
                     fill="none"
-                    stroke="#10B981"
+                    stroke="#0D6847"
                     strokeWidth="2.2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -466,7 +466,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
             </div>
 
             <div className="flex items-center justify-between text-[11px] font-mono">
-              <span className="text-emerald-500 font-semibold">{card.trend}</span>
+              <span className="text-[#0D6847] dark:text-emerald-400 font-semibold">{card.trend}</span>
               <span className="theme-muted-text">{card.sublabel}</span>
             </div>
           </motion.div>
@@ -720,11 +720,11 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
                 <div className="flex items-center gap-2">
-                  <div className="text-2xl sm:text-3xl font-extrabold font-mono theme-main-text tracking-tight">
+                  <div className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums theme-main-text tracking-tight">
                     ₹{activeDisplayPoint.price.toFixed(2)}
                   </div>
                   {isChartHovered && (
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-500 font-bold border border-amber-500/30 animate-in fade-in">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-400 font-bold border border-amber-500/30 animate-in fade-in">
                       {activeDisplayPoint.fullDate}
                     </span>
                   )}
@@ -735,8 +735,8 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
               </div>
 
               <div className="text-right">
-                <span className={`text-sm font-mono font-bold flex items-center justify-end gap-1 ${
-                  displayPriceDiff >= 0 ? 'text-emerald-500' : 'text-rose-500'
+                <span className={`text-sm font-mono tabular-nums font-bold flex items-center justify-end gap-1 ${
+                  displayPriceDiff >= 0 ? 'text-[#0D6847] dark:text-emerald-400' : 'text-[#B82E3B] dark:text-rose-400'
                 }`}>
                   {displayPriceDiff >= 0 ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
                   {displayPriceDiff >= 0 ? '+' : ''}₹{displayPriceDiff.toFixed(2)} ({displayPricePercent}%)
@@ -1003,12 +1003,12 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
                   <Bot className="w-5 h-5 text-emerald-300" />
                 </div>
                 <div className="space-y-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-sm font-bold font-heading theme-main-text">
                       Your AI Learning Companion
                     </h3>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
-                      24/7 AI
+                    <span className="text-[11px] font-mono font-semibold text-[#0D6847] dark:text-emerald-400">
+                      · Always Available
                     </span>
                   </div>
                   <p className="text-xs theme-secondary-text leading-relaxed">

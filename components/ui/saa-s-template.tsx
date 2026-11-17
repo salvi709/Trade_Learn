@@ -321,39 +321,39 @@ export const Navigation = React.memo<NavigationProps>(({ onSignIn, onSignUp, onE
           </div>
 
           {/* High-level links */}
-          <div className="hidden lg:flex items-center justify-center gap-8 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+          <div className="hidden lg:flex items-center justify-center gap-7 absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
             <a
               href="#learn"
               onClick={(e) => scrollToSection(e, "learn")}
-              className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-gray-400 hover:text-[#0D6847] dark:hover:text-white transition-colors"
+              className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-gray-400 hover:text-[#0D6847] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Learn
             </a>
             <a
               href="#practice"
               onClick={(e) => scrollToSection(e, "practice")}
-              className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-gray-400 hover:text-[#0D6847] dark:hover:text-white transition-colors"
+              className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-gray-400 hover:text-[#0D6847] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Practice Lab
             </a>
             <a
               href="#challenges"
               onClick={(e) => scrollToSection(e, "challenges")}
-              className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-gray-400 hover:text-[#0D6847] dark:hover:text-white transition-colors"
+              className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-gray-400 hover:text-[#0D6847] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Challenges
             </a>
             <a
               href="#mentor"
               onClick={(e) => scrollToSection(e, "mentor")}
-              className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-gray-400 hover:text-[#0D6847] dark:hover:text-white transition-colors"
+              className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-gray-400 hover:text-[#0D6847] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               AI Mentor
             </a>
             <a
               href="#streaks"
               onClick={(e) => scrollToSection(e, "streaks")}
-              className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-gray-400 hover:text-[#0D6847] dark:hover:text-white transition-colors"
+              className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-gray-400 hover:text-[#0D6847] dark:hover:text-white transition-colors whitespace-nowrap shrink-0"
             >
               Streaks
             </a>
@@ -471,7 +471,7 @@ export const Navigation = React.memo<NavigationProps>(({ onSignIn, onSignUp, onE
                       setMobileMenuOpen(false);
                       onExploreApp();
                     }}
-                    className="w-full justify-center text-blue-400 border-blue-900/50"
+                    className="w-full justify-center text-[#0D6847] dark:text-emerald-400 border-[#0D6847]/30 dark:border-emerald-500/30"
                   >
                     Explore Demo Platform &rarr;
                   </Button>
@@ -522,14 +522,13 @@ export const Hero = React.memo<HeroProps>(({ onGetStarted }) => {
       ref={heroRef}
       className="relative flex flex-col items-center justify-start px-6 pt-32 pb-14 md:pt-40 md:pb-20 overflow-hidden"
     >
-      {/* 1. Pill Badge (Eyebrow) with Typewriter phrase */}
+      {/* 1. Hero Eyebrow */}
       <motion.aside
         initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.06, ease: PREMIUM_EASE }}
         className="mb-6 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-emerald-200 dark:border-gray-800 bg-emerald-50/90 dark:bg-gray-900/80 backdrop-blur-sm"
       >
-        <span className="w-2 h-2 rounded-full bg-[#0D6847] dark:bg-emerald-500 animate-pulse"></span>
         <TypewriterText
           text="Zero real money required • Built for beginners"
           speedMs={36}
@@ -539,7 +538,7 @@ export const Hero = React.memo<HeroProps>(({ onGetStarted }) => {
       </motion.aside>
 
       {/* 2. Main Heading — Line-by-line masked upward reveal */}
-      <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold text-center max-w-4xl px-4 leading-[1.08] mb-5 tracking-tight text-slate-900 dark:text-white">
+      <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold text-center max-w-4xl px-4 leading-[1.08] mb-5 tracking-tight text-slate-900 dark:text-white text-balance">
         <span className="block overflow-hidden pb-1">
           <motion.span
             initial={shouldReduceMotion ? false : { opacity: 0, y: "85%" }}
