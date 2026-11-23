@@ -1512,6 +1512,17 @@ function AppContent() {
         forceMobileMenuOpen={forceMobileSidebarOpen}
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenFeedback={() => setShowDetailedFeedback(true)}
+        hideFloatingNav={
+          !profile.guidedTourCompleted ||
+          showGuidedTour ||
+          showTour ||
+          isSearchOpen ||
+          isAuthModalOpen ||
+          showDetailedFeedback ||
+          showExperienceFeedback ||
+          Boolean(learningFeedbackTarget) ||
+          Boolean(celebrationModule)
+        }
       >
         {/* 1. Dashboard Tab */}
         {activeTab === 'dashboard' && (

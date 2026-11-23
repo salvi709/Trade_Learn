@@ -144,7 +144,7 @@ export const FloatingAIMentor: React.FC<FloatingAIMentorProps> = ({
 
   return (
     <div
-      className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-40 flex flex-col items-end pointer-events-none"
+      className="fixed bottom-22 right-4 lg:bottom-6 lg:right-6 z-40 flex flex-col items-end pointer-events-none"
       aria-live="polite"
     >
       {/* Compact Floating Mentor Drawer */}

@@ -209,9 +209,9 @@ export const ArticleDetailModal: React.FC<ArticleDetailModalProps> = ({
                 Related Market Stories
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {relatedArticles.slice(0, 2).map((rel) => (
+                {relatedArticles.slice(0, 2).map((rel, idx) => (
                   <div
-                    key={rel.id}
+                    key={`${rel.id}_${idx}`}
                     onClick={() => onSelectRelated(rel)}
                     className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#121821] border border-slate-200 dark:border-slate-800 hover:border-[#0D6847]/50 dark:hover:border-emerald-500/40 hover:bg-white dark:hover:bg-[#16202C] hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 cursor-pointer group flex flex-col justify-between"
                   >

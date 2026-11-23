@@ -494,7 +494,7 @@ export const MarketNewsCenter: React.FC = () => {
                   <div className="divide-y theme-border">
                     {atAGlanceStories.map((story, idx) => (
                       <button
-                        key={story.id}
+                        key={`${story.id}_${idx}`}
                         type="button"
                         onClick={() => setActiveArticle(story)}
                         className="w-full text-left py-3 first:pt-2.5 last:pb-1 hover:bg-slate-50 dark:hover:bg-white/[0.03] -mx-2 px-2 rounded-xl transition-colors cursor-pointer group flex items-start gap-3"
@@ -539,10 +539,10 @@ export const MarketNewsCenter: React.FC = () => {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {gridStories.map((story) => {
+                {gridStories.map((story, idx) => {
                   return (
                     <article
-                      key={story.id}
+                      key={`${story.id}_${idx}`}
                       onClick={() => setActiveArticle(story)}
                       className="p-5 rounded-2xl theme-card border theme-border hover:border-[#0D6847]/50 dark:hover:border-emerald-500/40 hover:-translate-y-0.5 hover:shadow-md transition-all duration-200 cursor-pointer group flex flex-col justify-between space-y-3"
                     >

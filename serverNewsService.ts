@@ -76,6 +76,15 @@ function stripCdata(raw: string): string {
     .trim();
 }
 
+function hashString(input: string): string {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36);
+}
+
 function extractXmlTag(rawItem: string, tagName: string): string {
   const regex = new RegExp(`<${tagName}[^>]*>([\\s\\S]*?)<\\/${tagName}>`, 'i');
   const match = rawItem.match(regex);
@@ -254,7 +263,9 @@ function parseRssFeed(xmlText: string, defaultCategory: NewsCategory, defaultSou
     const symbols = extractSymbols(`${title} ${summary}`);
     const sentiment = classifySentiment(title);
 
-    const cleanId = `news_${encodeURIComponent(title.substring(0, 30).toLowerCase().replace(/[^a-z0-9]/g, '_'))}_${pubDateStr.substring(0, 10).replace(/[^a-z0-9]/g, '')}`;
+    const titleSlug = title.substring(0, 28).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    const uniqueHash = hashString(`${title}|${link}|${publishedAtIso}|${publisher}`);
+    const cleanId = `news_${titleSlug || 'story'}_${uniqueHash}`;
 
     results.push({
       id: cleanId,
@@ -422,10 +433,11 @@ const FALLBACK_MARKET_STORIES: MarketNewsItem[] = [
   },
 ];
 
-// Deduplicate items based on title similarity and URL
+// Deduplicate items based on title similarity, URL, and guaranteed unique ID
 function deduplicateStories(stories: MarketNewsItem[]): MarketNewsItem[] {
   const seenUrls = new Set<string>();
   const seenTitlePrefixes = new Set<string>();
+  const seenIds = new Set<string>();
   const unique: MarketNewsItem[] = [];
 
   for (const item of stories) {
@@ -436,9 +448,16 @@ function deduplicateStories(stories: MarketNewsItem[]): MarketNewsItem[] {
       continue;
     }
 
+    let finalId = item.id;
+    let suffix = 1;
+    while (seenIds.has(finalId)) {
+      finalId = `${item.id}_${suffix++}`;
+    }
+
     seenUrls.add(normUrl);
     seenTitlePrefixes.add(normTitle);
-    unique.push(item);
+    seenIds.add(finalId);
+    unique.push(finalId === item.id ? item : { ...item, id: finalId });
   }
 
   // Sort descending by publication date (freshest first)

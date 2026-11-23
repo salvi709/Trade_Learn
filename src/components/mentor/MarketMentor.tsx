@@ -423,7 +423,7 @@ export const MarketMentor: React.FC<MentorProps> = ({
   return (
     <div
       data-tour="ai-mentor-workspace"
-      className="max-w-6xl mx-auto h-[calc(100vh-8.5rem)] min-h-[580px] flex flex-col md:flex-row theme-card border theme-border rounded-3xl overflow-hidden shadow-xs relative"
+      className="max-w-6xl mx-auto h-[calc(100vh-11rem)] md:h-[calc(100vh-10.5rem)] min-h-[440px] flex flex-col md:flex-row theme-card border theme-border rounded-3xl overflow-hidden shadow-xs relative"
     >
       {/* ------------------------------------------------------------- */}
       {/* Desktop & Mobile History Sidebar/Drawer                      */}

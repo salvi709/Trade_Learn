@@ -38,6 +38,7 @@ import { getAvatarById } from '../../config/avatars';
 import { APP_NAME, APP_SHORT_NAME, APP_TAGLINE, APP_LOGO } from '../../config/branding';
 import { ADMIN_OWNER_EMAIL } from '../../services/adminService';
 import { GooeyInput } from '../ui/gooey-input';
+import { BottomNavBar } from '../ui/bottom-nav-bar';
 
 const FAR_Y = 99999;
 const RADIUS_Y = 65;
@@ -189,6 +190,7 @@ interface NavigationLayoutProps {
   forceMobileMenuOpen?: boolean;
   onOpenSearch?: () => void;
   onOpenFeedback?: () => void;
+  hideFloatingNav?: boolean;
   children: React.ReactNode;
 }
 
@@ -205,6 +207,7 @@ export const NavigationLayout: React.FC<NavigationLayoutProps> = ({
   forceMobileMenuOpen,
   onOpenSearch,
   onOpenFeedback,
+  hideFloatingNav = false,
   children,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
@@ -726,68 +729,20 @@ export const NavigationLayout: React.FC<NavigationLayoutProps> = ({
         </div>
       </aside>
 
-      {/* Main Content Viewport - Adjusts based on sidebar state */}
-      <main className={`flex-1 p-4 md:p-6 lg:p-8 max-w-7xl mx-auto w-full min-h-screen transition-all duration-300 pb-24 md:pb-8 ${
+      {/* Main Content Viewport - Adjusts based on sidebar state & clears floating pill */}
+      <main className={`flex-1 p-4 md:p-6 lg:p-8 max-w-7xl mx-auto w-full min-h-screen transition-all duration-300 pb-28 md:pb-24 ${
         isSidebarCollapsed ? 'md:ml-0' : ''
       }`}>
         {children}
       </main>
 
-      {/* Mobile Bottom Quick Navigation Bar */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 theme-card border-t theme-border px-2 py-2 flex items-center justify-around z-30 shadow-md">
-        <button
-          type="button"
-          onClick={() => onSelectTab('dashboard')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-semibold interactive-btn ${
-            currentTab === 'dashboard' ? 'theme-primary-text font-bold' : 'theme-secondary-text'
-          }`}
-        >
-          <Compass className="w-4 h-4" />
-          <span>Home</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelectTab('roadmap')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-semibold interactive-btn ${
-            currentTab === 'roadmap' ? 'theme-primary-text font-bold' : 'theme-secondary-text'
-          }`}
-        >
-          <BookOpen className="w-4 h-4" />
-          <span>Learn</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelectTab('paper_trading')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-semibold interactive-btn ${
-            currentTab === 'paper_trading' ? 'theme-primary-text font-bold' : 'theme-secondary-text'
-          }`}
-        >
-          <TrendingUp className="w-4 h-4" />
-          <span>Trade</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelectTab('mentor')}
-          className={`flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-semibold interactive-btn ${
-            currentTab === 'mentor' ? 'theme-primary-text font-bold' : 'theme-secondary-text'
-          }`}
-        >
-          <Bot className="w-4 h-4" />
-          <span>Mentor</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setMobileMenuOpen(true)}
-          className="flex flex-col items-center gap-0.5 py-1 px-3 rounded-xl text-[10px] font-semibold theme-secondary-text interactive-btn"
-        >
-          <Menu className="w-4 h-4" />
-          <span>More</span>
-        </button>
-      </div>
+      {/* Floating Horizontal Pill Bottom Navigation (Coexists & stays synced with Sidebar) */}
+      <BottomNavBar
+        activeTab={currentTab}
+        onSelectTab={onSelectTab}
+        isSidebarCollapsed={isSidebarCollapsed}
+        hidden={hideFloatingNav || mobileMenuOpen}
+      />
     </div>
   );
 };

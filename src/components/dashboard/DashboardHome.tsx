@@ -1239,7 +1239,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
             <div className="lg:col-span-7 rounded-2xl theme-surface-subtle border theme-border divide-y theme-border overflow-hidden flex flex-col justify-between">
               {(dashboardNews.length > 1 ? dashboardNews.slice(1, 4) : dashboardNews.slice(0, 3)).map((story, idx) => (
                 <div
-                  key={story.id}
+                  key={`${story.id}_${idx}`}
                   onClick={() => setActiveNewsArticle(story)}
                   className="p-4 hover:bg-white dark:hover:bg-white/[0.04] transition-colors cursor-pointer group flex items-start justify-between gap-3 flex-1"
                 >
