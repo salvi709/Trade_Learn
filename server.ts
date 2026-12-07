@@ -269,12 +269,29 @@ app.get('/api/news/dashboard', async (_req: Request, res: Response) => {
   }
 });
 
-// Serve static frontend assets in production
+// Serve static frontend assets in production with optimal caching
 const distPath = path.resolve(__dirname, 'dist');
-app.use(express.static(distPath));
+app.use(
+  '/assets',
+  express.static(path.join(distPath, 'assets'), {
+    maxAge: '1y',
+    immutable: true,
+  })
+);
+app.use(
+  express.static(distPath, {
+    maxAge: '1h',
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('index.html')) {
+        res.setHeader('Cache-Control', 'no-cache');
+      }
+    },
+  })
+);
 
 // For SPA routing, send index.html for all other routes
 app.get('*', (req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-cache');
   res.sendFile(path.resolve(distPath, 'index.html'));
 });
 

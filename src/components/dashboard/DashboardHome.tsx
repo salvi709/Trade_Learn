@@ -1,18 +1,15 @@
-import React, { useState, useRef, useMemo, useEffect } from 'react';
+import React, { useState, useRef, useMemo, useEffect, useCallback, lazy, Suspense } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   TrendingUp,
   TrendingDown,
-  BookOpen,
   ShieldCheck,
   ArrowRight,
   Bot,
   Lock,
   CheckCircle2,
   Clock,
-  Eye,
   Flame,
-  Target,
   FileText,
   Layers,
   Search,
@@ -20,12 +17,8 @@ import {
   BarChart3,
   Award,
   Zap,
-  ChevronRight,
   HelpCircle,
-  Activity,
   ArrowUpRight,
-  Sliders,
-  Crosshair,
   RotateCcw,
   RefreshCw,
   Newspaper
@@ -33,12 +26,16 @@ import {
 import { UserProfile, UserProgress, PaperPortfolio, Module, Lesson, MarketNewsItem } from '../../types';
 import { getModuleStatus, getNextRecommendedLesson } from '../../data/curriculumData';
 import { FICTIONAL_STOCKS } from '../../data/marketData';
-import { getAvatarById } from '../../config/avatars';
-import { LockedModulePreview } from '../learning/LockedModulePreview';
 import { MascotWelcomePopup } from './MascotWelcomePopup';
 import { generateStockChartData, ChartTimeframe, ChartVolatility, GeneratedChartSeries } from '../../utils/chartDataGenerator';
 import { fetchDashboardNews } from '../../services/newsService';
-import { ArticleDetailModal } from '../news/ArticleDetailModal';
+
+const LockedModulePreview = lazy(() =>
+  import('../learning/LockedModulePreview').then((m) => ({ default: m.LockedModulePreview }))
+);
+const ArticleDetailModal = lazy(() =>
+  import('../news/ArticleDetailModal').then((m) => ({ default: m.ArticleDetailModal }))
+);
 
 
 interface DashboardHomeProps {
@@ -69,7 +66,6 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
   const [showTechnicalSR, setShowTechnicalSR] = useState<boolean>(true);
   const [hoveredPointIndex, setHoveredPointIndex] = useState<number | null>(null);
   const [isChartHovered, setIsChartHovered] = useState<boolean>(false);
-  const [cursorCoord, setCursorCoord] = useState<{ x: number; y: number } | null>(null);
   const dashboardChartSvgRef = useRef<SVGSVGElement | null>(null);
   const chartContainerRef = useRef<HTMLDivElement | null>(null);
   const [chartDimensions, setChartDimensions] = useState<{ width: number; height: number }>({ width: 560, height: 210 });
@@ -150,7 +146,11 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
     const measure = () => {
       const rect = el.getBoundingClientRect();
       if (rect.width > 50) {
-        setChartDimensions({ width: Math.round(rect.width), height: Math.round(rect.height || 210) });
+        const nextW = Math.round(rect.width);
+        const nextH = Math.round(rect.height || 210);
+        setChartDimensions((prev) =>
+          prev.width === nextW && prev.height === nextH ? prev : { width: nextW, height: nextH }
+        );
       }
     };
     measure();
@@ -159,51 +159,67 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
     return () => ro.disconnect();
   }, []);
 
-  const handleResetChart = () => {
+  const handleResetChart = useCallback(() => {
     setSelectedStockSymbol('NOVA');
     setChartTimeframe('1D');
     setChartVolatility('normal');
     setShowTechnicalSR(true);
     setHoveredPointIndex(null);
     setIsChartHovered(false);
-    setCursorCoord(null);
-  };
+  }, []);
 
   const [challengeAnswer, setChallengeAnswer] = useState<number | null>(null);
   const [challengeSubmitted, setChallengeSubmitted] = useState<boolean>(false);
   const shouldReduceMotion = useReducedMotion();
 
   // Determine next recommended lesson from real progress
-  const recommended = getNextRecommendedLesson(modules, progress.completedLessons);
-  const currentModule =
-    recommended?.module || modules.find((m) => m.id === progress.currentModuleId) || modules[0];
-  const currentLesson = recommended?.lesson || currentModule?.lessons[0];
+  const {
+    currentModule,
+    currentLesson,
+    totalLessonsCount,
+    completedCount,
+    progressPercent,
+    completedModulesCount,
+    quizScoresCount,
+    averageQuizScore,
+  } = useMemo(() => {
+    const recommended = getNextRecommendedLesson(modules, progress.completedLessons);
+    const mod =
+      recommended?.module || modules.find((m) => m.id === progress.currentModuleId) || modules[0];
+    const lesson = recommended?.lesson || mod?.lessons[0];
+    const totalLessons = modules.reduce((acc, m) => acc + m.lessons.length, 0);
+    const completed = progress.completedLessons.length;
+    const pct = Math.min(100, Math.round((completed / (totalLessons || 1)) * 100));
+    const completedMods = modules.filter(
+      (m) => getModuleStatus(m, progress.completedLessons, progress.completedModules) === 'COMPLETED'
+    ).length;
+    const scoresList = Object.values(progress.quizScores || {});
+    const avgScore =
+      scoresList.length > 0
+        ? Math.round(scoresList.reduce((a, b) => a + b, 0) / scoresList.length)
+        : 100;
+    return {
+      currentModule: mod,
+      currentLesson: lesson,
+      totalLessonsCount: totalLessons,
+      completedCount: completed,
+      progressPercent: pct,
+      completedModulesCount: completedMods,
+      quizScoresCount: scoresList.length,
+      averageQuizScore: avgScore,
+    };
+  }, [modules, progress.completedLessons, progress.completedModules, progress.currentModuleId, progress.quizScores]);
 
-  const totalLessonsCount = modules.reduce((acc, m) => acc + m.lessons.length, 0);
-  const completedCount = progress.completedLessons.length;
-  const progressPercent = Math.min(
-    100,
-    Math.round((completedCount / (totalLessonsCount || 1)) * 100)
-  );
-
-  const completedModulesCount = modules.filter(
-    (m) => getModuleStatus(m, progress.completedLessons, progress.completedModules) === 'COMPLETED'
-  ).length;
-
-  const quizScoresList = Object.values(progress.quizScores || {});
-  const averageQuizScore =
-    quizScoresList.length > 0
-      ? Math.round(quizScoresList.reduce((a, b) => a + b, 0) / quizScoresList.length)
-      : 100;
-
-  const avatar = getAvatarById(profile.avatarId);
   const streak = progress.currentStreak || progress.learningStreakDays || 1;
   const formattedVirtualCash = `₹${portfolio.virtualCash.toLocaleString('en-IN', {
     maximumFractionDigits: 0,
   })}`;
 
   // Active stock for the simulated intraday preview chart
-  const activeStock = FICTIONAL_STOCKS.find((s) => s.symbol === selectedStockSymbol) || FICTIONAL_STOCKS[0];
+  const activeStock = useMemo(
+    () => FICTIONAL_STOCKS.find((s) => s.symbol === selectedStockSymbol) || FICTIONAL_STOCKS[0],
+    [selectedStockSymbol]
+  );
 
   // Daily Checkpoint Challenge Data
   const dailyChallenge = {
@@ -262,7 +278,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
       trend: 'Quiz Checkpoint Score',
       isPositive: averageQuizScore >= 75,
       sparkline: 'M0 16 Q 25 22, 50 12 T 100 2',
-      sublabel: `${quizScoresList.length} Quizzes Completed`,
+      sublabel: `${quizScoresCount} Quizzes Completed`,
       onClick: () => onNavigateTab('roadmap'),
     },
   ];
@@ -312,36 +328,68 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
     return generateStockChartData(activeStock, chartTimeframe, chartVolatility);
   }, [activeStock, chartTimeframe, chartVolatility]);
 
-  const dynamicChartData = chartSeries.points;
-  const minPrice = chartSeries.periodLow;
-  const maxPrice = chartSeries.periodHigh;
-  const priceRange = maxPrice - minPrice || 1;
-
-  // Key Support & Resistance bounds from data series
-  const supportPrice = chartSeries.supportPrice;
-  const resistancePrice = chartSeries.resistancePrice;
-
-  // Real pixel-based dimensions (Guarantees zero oval distortion)
   const padX = 26;
   const padTop = 18;
   const padBottom = 24;
-  const plotWidth = Math.max(chartDimensions.width - padX * 2, 80);
-  const plotHeight = Math.max(chartDimensions.height - padTop - padBottom, 50);
 
-  const chartPoints = dynamicChartData.map((p, i) => {
-    const x = padX + (i / (dynamicChartData.length - 1 || 1)) * plotWidth;
-    const y = padTop + plotHeight - ((p.price - minPrice) / priceRange) * plotHeight;
-    return { x, y, price: p.price, label: p.label, fullDate: p.fullDate };
-  });
+  // Memoize SVG geometry so pointer scrubbing never recalculates paths
+  const {
+    plotWidth,
+    supportPrice,
+    resistancePrice,
+    chartPoints,
+    pathD,
+    areaD,
+    supportY,
+    resistanceY,
+    timeAxisPoints,
+  } = useMemo(() => {
+    const dynamicChartData = chartSeries.points;
+    const minPrice = chartSeries.periodLow;
+    const maxPrice = chartSeries.periodHigh;
+    const priceRange = maxPrice - minPrice || 1;
 
-  const pathD = chartPoints.reduce((acc, pt, i) => {
-    return i === 0 ? `M ${pt.x} ${pt.y}` : `${acc} L ${pt.x} ${pt.y}`;
-  }, '');
+    const pWidth = Math.max(chartDimensions.width - padX * 2, 80);
+    const pHeight = Math.max(chartDimensions.height - padTop - padBottom, 50);
 
-  const areaD = `${pathD} L ${padX + plotWidth} ${chartDimensions.height - padBottom + 4} L ${padX} ${chartDimensions.height - padBottom + 4} Z`;
+    const pts = dynamicChartData.map((p, i) => {
+      const x = padX + (i / (dynamicChartData.length - 1 || 1)) * pWidth;
+      const y = padTop + pHeight - ((p.price - minPrice) / priceRange) * pHeight;
+      return { x, y, price: p.price, label: p.label, fullDate: p.fullDate };
+    });
 
-  const supportY = padTop + plotHeight - ((supportPrice - minPrice) / priceRange) * plotHeight;
-  const resistanceY = padTop + plotHeight - ((resistancePrice - minPrice) / priceRange) * plotHeight;
+    const pD = pts.reduce((acc, pt, i) => {
+      return i === 0 ? `M ${pt.x} ${pt.y}` : `${acc} L ${pt.x} ${pt.y}`;
+    }, '');
+
+    const aD = `${pD} L ${padX + pWidth} ${chartDimensions.height - padBottom + 4} L ${padX} ${chartDimensions.height - padBottom + 4} Z`;
+
+    const sPrice = chartSeries.supportPrice;
+    const rPrice = chartSeries.resistancePrice;
+    const sY = padTop + pHeight - ((sPrice - minPrice) / priceRange) * pHeight;
+    const rY = padTop + pHeight - ((rPrice - minPrice) / priceRange) * pHeight;
+
+    const axisPts = pts.filter(
+      (_, idx, arr) =>
+        idx === 0 ||
+        idx === Math.floor(arr.length * 0.25) ||
+        idx === Math.floor(arr.length * 0.5) ||
+        idx === Math.floor(arr.length * 0.75) ||
+        idx === arr.length - 1
+    );
+
+    return {
+      plotWidth: pWidth,
+      supportPrice: sPrice,
+      resistancePrice: rPrice,
+      chartPoints: pts,
+      pathD: pD,
+      areaD: aD,
+      supportY: sY,
+      resistanceY: rY,
+      timeAxisPoints: axisPts,
+    };
+  }, [chartSeries, chartDimensions.width, chartDimensions.height]);
 
   // Active displayed point: hovered point if user is scrubbing, or the latest point
   const activeDisplayPoint = (isChartHovered && hoveredPointIndex !== null && chartPoints[hoveredPointIndex])
@@ -352,35 +400,33 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
   const displayPriceDiff = activeDisplayPoint ? activeDisplayPoint.price - firstPrice : chartSeries.periodChange;
   const displayPricePercent = firstPrice ? ((displayPriceDiff / firstPrice) * 100).toFixed(2) : '0.00';
 
-  // Pointer & Touch handlers in actual pixel coordinate space
-  const updateScrubFromClientX = (clientX: number, clientY: number) => {
-    if (!dashboardChartSvgRef.current) return;
+  // Pointer & Touch handlers in actual pixel coordinate space, throttled to index changes
+  const updateScrubFromClientX = useCallback((clientX: number) => {
+    if (!dashboardChartSvgRef.current || chartPoints.length === 0) return;
     const rect = dashboardChartSvgRef.current.getBoundingClientRect();
     const relX = clientX - rect.left;
     const clampedX = Math.max(padX, Math.min(padX + plotWidth, relX));
     const normalizedRatio = (clampedX - padX) / plotWidth;
     const closestIdx = Math.max(0, Math.min(chartPoints.length - 1, Math.round(normalizedRatio * (chartPoints.length - 1))));
 
-    setHoveredPointIndex(closestIdx);
-    setCursorCoord({ x: clampedX, y: clientY - rect.top });
+    setHoveredPointIndex((prev) => (prev === closestIdx ? prev : closestIdx));
     setIsChartHovered(true);
-  };
+  }, [chartPoints.length, plotWidth]);
 
-  const handleChartPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    updateScrubFromClientX(e.clientX, e.clientY);
-  };
+  const handleChartPointerMove = useCallback((e: React.PointerEvent<SVGSVGElement>) => {
+    updateScrubFromClientX(e.clientX);
+  }, [updateScrubFromClientX]);
 
-  const handleChartTouchMove = (e: React.TouchEvent<SVGSVGElement>) => {
+  const handleChartTouchMove = useCallback((e: React.TouchEvent<SVGSVGElement>) => {
     if (e.touches.length > 0) {
-      updateScrubFromClientX(e.touches[0].clientX, e.touches[0].clientY);
+      updateScrubFromClientX(e.touches[0].clientX);
     }
-  };
+  }, [updateScrubFromClientX]);
 
-  const handleChartPointerLeave = () => {
+  const handleChartPointerLeave = useCallback(() => {
     setIsChartHovered(false);
     setHoveredPointIndex(null);
-    setCursorCoord(null);
-  };
+  }, []);
 
   return (
     <div className="space-y-8 pb-16 animate-in fade-in duration-300">
@@ -902,16 +948,14 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
 
               {/* Time Axis Labels Synchronized with dynamic data (evenly spaced intervals) */}
               <div className="flex justify-between items-center text-[10px] font-mono theme-muted-text pt-2 border-t theme-border mt-1 px-1">
-                {chartPoints
-                  .filter((_, idx, arr) => idx === 0 || idx === Math.floor(arr.length * 0.25) || idx === Math.floor(arr.length * 0.5) || idx === Math.floor(arr.length * 0.75) || idx === arr.length - 1)
-                  .map((pt, idx) => (
-                    <span 
-                      key={idx}
-                      className={activeDisplayPoint.label === pt.label ? 'text-emerald-500 font-bold' : undefined}
-                    >
-                      {pt.label}
-                    </span>
-                  ))}
+                {timeAxisPoints.map((pt, idx) => (
+                  <span
+                    key={idx}
+                    className={activeDisplayPoint?.label === pt.label ? 'text-emerald-500 font-bold' : undefined}
+                  >
+                    {pt.label}
+                  </span>
+                ))}
               </div>
             </div>
 
@@ -1311,25 +1355,29 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({
 
       {/* Locked Section Preview Modal */}
       {selectedLockedModule && (
-        <LockedModulePreview
-          module={selectedLockedModule}
-          completedLessons={progress.completedLessons}
-          completedModules={progress.completedModules}
-          onClose={() => setSelectedLockedModule(null)}
-          onNavigateToModule={() => {
-            onNavigateTab('roadmap');
-          }}
-        />
+        <Suspense fallback={null}>
+          <LockedModulePreview
+            module={selectedLockedModule}
+            completedLessons={progress.completedLessons}
+            completedModules={progress.completedModules}
+            onClose={() => setSelectedLockedModule(null)}
+            onNavigateToModule={() => {
+              onNavigateTab('roadmap');
+            }}
+          />
+        </Suspense>
       )}
 
       {/* Article Detail Reading Drawer / Modal */}
       {activeNewsArticle && (
-        <ArticleDetailModal
-          article={activeNewsArticle}
-          onClose={() => setActiveNewsArticle(null)}
-          onSelectRelated={(story) => setActiveNewsArticle(story)}
-          relatedArticles={dashboardNews.filter((s) => s.id !== activeNewsArticle.id)}
-        />
+        <Suspense fallback={null}>
+          <ArticleDetailModal
+            article={activeNewsArticle}
+            onClose={() => setActiveNewsArticle(null)}
+            onSelectRelated={(story) => setActiveNewsArticle(story)}
+            relatedArticles={dashboardNews.filter((s) => s.id !== activeNewsArticle.id)}
+          />
+        </Suspense>
       )}
     </div>
   );

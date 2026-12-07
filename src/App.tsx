@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo, lazy, Suspense } from 'react';
 import { 
   UserProfile, 
   UserProgress, 
@@ -38,25 +38,9 @@ import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { DEFAULT_AVATAR_ID } from './config/avatars';
 import { APP_NAME } from './config/branding';
 
-// UI Components
-import SaaSTemplate from '@/components/ui/saa-s-template';
+// Core Eager Layout & Auth UI
 import { NavigationLayout } from './components/layout/NavigationLayout';
-import { AuthModal } from './components/auth/AuthModal';
-import { ProfileSetupView } from './components/auth/ProfileSetupView';
-import { DashboardHome } from './components/dashboard/DashboardHome';
-import { LearningRoadmap } from './components/roadmap/LearningRoadmap';
-import { LessonViewer } from './components/learning/LessonViewer';
-import { UnlockCelebrationModal } from './components/learning/UnlockCelebrationModal';
-import { PaperTradingLab } from './components/paperTrading/PaperTradingLab';
-import { TradingJournal } from './components/journal/TradingJournal';
-import { StockDetectiveView } from './components/analysis/StockDetectiveView';
-import { ScamDetectorView } from './components/scams/ScamDetectorView';
-import { FinalChallengeView } from './components/challenge/FinalChallengeView';
-import { GlossaryView } from './components/glossary/GlossaryView';
-import { MarketMentor } from './components/mentor/MarketMentor';
-import { FloatingAIMentor } from './components/mentor/FloatingAIMentor';
-import { AdminDashboard } from './components/admin/AdminDashboard';
-import { AdminAccessDenied } from './components/admin/AdminAccessDenied';
+import { StartupBrandReveal } from './components/branding/StartupBrandReveal';
 import { ADMIN_OWNER_EMAIL, isOwnerAdmin } from './services/adminService';
 import {
   MentorConversation,
@@ -72,23 +56,48 @@ import {
   clearAllMentorConversations,
   updateMentorMessageAndTruncate,
 } from './services/mentorHistory';
-import { SettingsView } from './components/settings/SettingsView';
-import { AppOverviewTour } from './components/auth/AppOverviewTour';
-import { InteractiveGuidedTour } from './components/tour/InteractiveGuidedTour';
-import { StartupBrandReveal } from './components/branding/StartupBrandReveal';
-import { GlobalSearchModal } from './components/search/GlobalSearchModal';
-import { MarketNewsCenter } from './components/news/MarketNewsCenter';
-import { FloatingMarketFunFact } from './components/common/FloatingMarketFunFact';
 import { normalizeStreakOnLoad, recordLearningActivity, getLocalDateString } from './utils/streak';
 import { AlertCircle } from 'lucide-react';
-import { ExperienceFeedbackModal } from './components/feedback/ExperienceFeedbackModal';
-import { LearningFeedbackModal } from './components/feedback/LearningFeedbackModal';
-import { DetailedFeedbackModal } from './components/feedback/DetailedFeedbackModal';
 import { 
   canShowExperienceFeedback, 
   canShowLearningFeedback, 
   recordFeedbackPromptShown 
 } from './services/feedbackService';
+
+// Code-Split Route & Overlay Components
+const SaaSTemplate = lazy(() => import('@/components/ui/saa-s-template'));
+const AuthModal = lazy(() => import('./components/auth/AuthModal').then((m) => ({ default: m.AuthModal })));
+const ProfileSetupView = lazy(() => import('./components/auth/ProfileSetupView').then((m) => ({ default: m.ProfileSetupView })));
+const DashboardHome = lazy(() => import('./components/dashboard/DashboardHome').then((m) => ({ default: m.DashboardHome })));
+const LearningRoadmap = lazy(() => import('./components/roadmap/LearningRoadmap').then((m) => ({ default: m.LearningRoadmap })));
+const LessonViewer = lazy(() => import('./components/learning/LessonViewer').then((m) => ({ default: m.LessonViewer })));
+const UnlockCelebrationModal = lazy(() => import('./components/learning/UnlockCelebrationModal').then((m) => ({ default: m.UnlockCelebrationModal })));
+const PaperTradingLab = lazy(() => import('./components/paperTrading/PaperTradingLab').then((m) => ({ default: m.PaperTradingLab })));
+const TradingJournal = lazy(() => import('./components/journal/TradingJournal').then((m) => ({ default: m.TradingJournal })));
+const StockDetectiveView = lazy(() => import('./components/analysis/StockDetectiveView').then((m) => ({ default: m.StockDetectiveView })));
+const ScamDetectorView = lazy(() => import('./components/scams/ScamDetectorView').then((m) => ({ default: m.ScamDetectorView })));
+const FinalChallengeView = lazy(() => import('./components/challenge/FinalChallengeView').then((m) => ({ default: m.FinalChallengeView })));
+const GlossaryView = lazy(() => import('./components/glossary/GlossaryView').then((m) => ({ default: m.GlossaryView })));
+const MarketMentor = lazy(() => import('./components/mentor/MarketMentor').then((m) => ({ default: m.MarketMentor })));
+const FloatingAIMentor = lazy(() => import('./components/mentor/FloatingAIMentor').then((m) => ({ default: m.FloatingAIMentor })));
+const AdminDashboard = lazy(() => import('./components/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard })));
+const AdminAccessDenied = lazy(() => import('./components/admin/AdminAccessDenied').then((m) => ({ default: m.AdminAccessDenied })));
+const SettingsView = lazy(() => import('./components/settings/SettingsView').then((m) => ({ default: m.SettingsView })));
+const AppOverviewTour = lazy(() => import('./components/auth/AppOverviewTour').then((m) => ({ default: m.AppOverviewTour })));
+const InteractiveGuidedTour = lazy(() => import('./components/tour/InteractiveGuidedTour').then((m) => ({ default: m.InteractiveGuidedTour })));
+const GlobalSearchModal = lazy(() => import('./components/search/GlobalSearchModal').then((m) => ({ default: m.GlobalSearchModal })));
+const MarketNewsCenter = lazy(() => import('./components/news/MarketNewsCenter').then((m) => ({ default: m.MarketNewsCenter })));
+const FloatingMarketFunFact = lazy(() => import('./components/common/FloatingMarketFunFact').then((m) => ({ default: m.FloatingMarketFunFact })));
+const ExperienceFeedbackModal = lazy(() => import('./components/feedback/ExperienceFeedbackModal').then((m) => ({ default: m.ExperienceFeedbackModal })));
+const LearningFeedbackModal = lazy(() => import('./components/feedback/LearningFeedbackModal').then((m) => ({ default: m.LearningFeedbackModal })));
+const DetailedFeedbackModal = lazy(() => import('./components/feedback/DetailedFeedbackModal').then((m) => ({ default: m.DetailedFeedbackModal })));
+
+const TabLoadingFallback = () => (
+  <div className="w-full py-20 flex flex-col items-center justify-center gap-3 text-center">
+    <div className="w-8 h-8 rounded-xl border-2 border-emerald-500/30 border-t-emerald-500 animate-spin" />
+    <span className="text-xs font-mono theme-muted-text">Loading workspace...</span>
+  </div>
+);
 
 function AppContent() {
   const { theme, setTheme } = useTheme();
@@ -1337,7 +1346,7 @@ function AppContent() {
   };
 
   // Find next and prev lessons for navigation
-  const allLessonsFlat = CURRICULUM_MODULES.flatMap((m) => m.lessons);
+  const allLessonsFlat = useMemo(() => CURRICULUM_MODULES.flatMap((m) => m.lessons), []);
   const activeLessonIdx = activeLesson ? allLessonsFlat.findIndex((l) => l.id === activeLesson.id) : -1;
   const nextLesson = activeLessonIdx >= 0 && activeLessonIdx < allLessonsFlat.length - 1 ? allLessonsFlat[activeLessonIdx + 1] : null;
   const prevLesson = activeLessonIdx > 0 ? allLessonsFlat[activeLessonIdx - 1] : null;
@@ -1369,33 +1378,39 @@ function AppContent() {
             }}
           />
         )}
-        <SaaSTemplate
-          onSignIn={() => {
-            setAuthModalInitialMode('LOGIN');
-            setIsAuthModalOpen(true);
-          }}
-          onSignUp={() => {
-            setAuthModalInitialMode('REGISTER');
-            setIsAuthModalOpen(true);
-          }}
-          onGetStarted={() => {
-            setAuthModalInitialMode('REGISTER');
-            setIsAuthModalOpen(true);
-          }}
-          onExploreApp={handleEnterAsGuest}
-        />
-        <AuthModal
-          isOpen={isAuthModalOpen}
-          initialMode={authModalInitialMode}
-          onClose={() => setIsAuthModalOpen(false)}
-          onContinueAsGuest={() => {
-            setIsAuthModalOpen(false);
-            handleEnterAsGuest();
-          }}
-          onSuccess={() => {
-            setIsAuthModalOpen(false);
-          }}
-        />
+        <Suspense fallback={<div className="min-h-screen bg-black" />}>
+          <SaaSTemplate
+            onSignIn={() => {
+              setAuthModalInitialMode('LOGIN');
+              setIsAuthModalOpen(true);
+            }}
+            onSignUp={() => {
+              setAuthModalInitialMode('REGISTER');
+              setIsAuthModalOpen(true);
+            }}
+            onGetStarted={() => {
+              setAuthModalInitialMode('REGISTER');
+              setIsAuthModalOpen(true);
+            }}
+            onExploreApp={handleEnterAsGuest}
+          />
+        </Suspense>
+        {isAuthModalOpen && (
+          <Suspense fallback={null}>
+            <AuthModal
+              isOpen={isAuthModalOpen}
+              initialMode={authModalInitialMode}
+              onClose={() => setIsAuthModalOpen(false)}
+              onContinueAsGuest={() => {
+                setIsAuthModalOpen(false);
+                handleEnterAsGuest();
+              }}
+              onSuccess={() => {
+                setIsAuthModalOpen(false);
+              }}
+            />
+          </Suspense>
+        )}
       </>
     );
   }
@@ -1451,11 +1466,13 @@ function AppContent() {
   // 5. Authenticated + Profile Incomplete: Profile Creation View
   if (!profile.onboardingCompleted) {
     return (
-      <ProfileSetupView
-        initialProfile={profile}
-        userEmail={currentUser.email}
-        onComplete={handleFinishProfileSetup}
-      />
+      <Suspense fallback={<TabLoadingFallback />}>
+        <ProfileSetupView
+          initialProfile={profile}
+          userEmail={currentUser.email}
+          onComplete={handleFinishProfileSetup}
+        />
+      </Suspense>
     );
   }
 
@@ -1463,11 +1480,13 @@ function AppContent() {
   if (!profile.appIntroductionCompleted) {
     return (
       <div className="min-h-screen w-full theme-bg flex items-center justify-center">
-        <AppOverviewTour
-          onFinish={handleFinishTour}
-          onSkip={handleFinishTour}
-          activeTheme={theme}
-        />
+        <Suspense fallback={<TabLoadingFallback />}>
+          <AppOverviewTour
+            onFinish={handleFinishTour}
+            onSkip={handleFinishTour}
+            activeTheme={theme}
+          />
+        </Suspense>
       </div>
     );
   }
@@ -1477,17 +1496,21 @@ function AppContent() {
     const isOwner = isOwnerAdmin(currentUser?.email);
     if (isOwner) {
       return (
-        <AdminDashboard
-          adminEmail={currentUser?.email || ADMIN_OWNER_EMAIL}
-          onReturnToApp={() => handleSelectTab('dashboard')}
-        />
+        <Suspense fallback={<TabLoadingFallback />}>
+          <AdminDashboard
+            adminEmail={currentUser?.email || ADMIN_OWNER_EMAIL}
+            onReturnToApp={() => handleSelectTab('dashboard')}
+          />
+        </Suspense>
       );
     }
     return (
-      <AdminAccessDenied
-        currentEmail={currentUser?.email}
-        onReturnToDashboard={() => handleSelectTab('dashboard')}
-      />
+      <Suspense fallback={<TabLoadingFallback />}>
+        <AdminAccessDenied
+          currentEmail={currentUser?.email}
+          onReturnToDashboard={() => handleSelectTab('dashboard')}
+        />
+      </Suspense>
     );
   }
 
@@ -1524,307 +1547,311 @@ function AppContent() {
           Boolean(celebrationModule)
         }
       >
-        {/* 1. Dashboard Tab */}
-        {activeTab === 'dashboard' && (
-          <DashboardHome
-            profile={profile}
-            progress={progress}
-            portfolio={portfolio}
-            modules={CURRICULUM_MODULES}
-            onSelectLesson={handleSelectLesson}
-            onNavigateTab={setActiveTab}
-            onOpenMentor={handleOpenMentor}
-          />
-        )}
+        <Suspense fallback={<TabLoadingFallback />}>
+          {/* 1. Dashboard Tab */}
+          {activeTab === 'dashboard' && (
+            <DashboardHome
+              profile={profile}
+              progress={progress}
+              portfolio={portfolio}
+              modules={CURRICULUM_MODULES}
+              onSelectLesson={handleSelectLesson}
+              onNavigateTab={setActiveTab}
+              onOpenMentor={handleOpenMentor}
+            />
+          )}
 
-        {/* 1.5. Dedicated Market News Center Tab */}
-        {activeTab === 'market_news' && <MarketNewsCenter />}
+          {/* 1.5. Dedicated Market News Center Tab */}
+          {activeTab === 'market_news' && <MarketNewsCenter />}
 
-        {/* 2. Learning Roadmap Tab */}
-        {activeTab === 'roadmap' && (
-          <LearningRoadmap
-            modules={CURRICULUM_MODULES}
-            completedLessons={progress.completedLessons}
-            completedModules={progress.completedModules}
-            currentLessonId={progress.currentLessonId}
-            onSelectLesson={handleSelectLesson}
-          />
-        )}
+          {/* 2. Learning Roadmap Tab */}
+          {activeTab === 'roadmap' && (
+            <LearningRoadmap
+              modules={CURRICULUM_MODULES}
+              completedLessons={progress.completedLessons}
+              completedModules={progress.completedModules}
+              currentLessonId={progress.currentLessonId}
+              onSelectLesson={handleSelectLesson}
+            />
+          )}
 
-        {/* 3. Lesson Viewer Tab (Keyed by lesson.id to guarantee 100% scoped isolation) */}
-        {activeTab === 'lesson_viewer' && activeLesson && (
-          <LessonViewer
-            key={activeLesson.id}
-            lesson={activeLesson}
-            isCompleted={progress.completedLessons.includes(activeLesson.id)}
-            savedAnswers={progress.quizAnswers?.[activeLesson.id]}
-            savedScore={progress.quizScores?.[activeLesson.id]}
-            onCompleteLesson={handleCompleteLesson}
-            onNavigateNext={nextLesson ? () => handleSelectLesson(nextLesson) : undefined}
-            onNavigatePrev={prevLesson ? () => handleSelectLesson(prevLesson) : undefined}
-            onOpenMentor={handleOpenMentor}
-          />
-        )}
+          {/* 3. Lesson Viewer Tab (Keyed by lesson.id to guarantee 100% scoped isolation) */}
+          {activeTab === 'lesson_viewer' && activeLesson && (
+            <LessonViewer
+              key={activeLesson.id}
+              lesson={activeLesson}
+              isCompleted={progress.completedLessons.includes(activeLesson.id)}
+              savedAnswers={progress.quizAnswers?.[activeLesson.id]}
+              savedScore={progress.quizScores?.[activeLesson.id]}
+              onCompleteLesson={handleCompleteLesson}
+              onNavigateNext={nextLesson ? () => handleSelectLesson(nextLesson) : undefined}
+              onNavigatePrev={prevLesson ? () => handleSelectLesson(prevLesson) : undefined}
+              onOpenMentor={handleOpenMentor}
+            />
+          )}
 
-        {/* 4. Paper Trading Lab Tab */}
-        {activeTab === 'paper_trading' && (
-          <PaperTradingLab
-            portfolio={portfolio}
-            stocks={FICTIONAL_STOCKS}
-            tradeHistory={tradeHistory}
-            onExecuteTrade={handleExecuteTrade}
-            onOpenJournalForTrade={handleOpenJournalForTrade}
-          />
-        )}
+          {/* 4. Paper Trading Lab Tab */}
+          {activeTab === 'paper_trading' && (
+            <PaperTradingLab
+              portfolio={portfolio}
+              stocks={FICTIONAL_STOCKS}
+              tradeHistory={tradeHistory}
+              onExecuteTrade={handleExecuteTrade}
+              onOpenJournalForTrade={handleOpenJournalForTrade}
+            />
+          )}
 
-        {/* 5. Trading Journal Tab */}
-        {activeTab === 'journal' && (
-          <TradingJournal
-            entries={journalEntries}
-            onSaveEntry={handleSaveJournal}
-            defaultSymbol={journalDefaultSymbol}
-          />
-        )}
+          {/* 5. Trading Journal Tab */}
+          {activeTab === 'journal' && (
+            <TradingJournal
+              entries={journalEntries}
+              onSaveEntry={handleSaveJournal}
+              defaultSymbol={journalDefaultSymbol}
+            />
+          )}
 
-        {/* 6. Stock Detective Forensic Lab Tab */}
-        {activeTab === 'stock_detective' && <StockDetectiveView />}
+          {/* 6. Stock Detective Forensic Lab Tab */}
+          {activeTab === 'stock_detective' && <StockDetectiveView />}
 
-        {/* 7. Scam & FOMO Detector Tab */}
-        {activeTab === 'scam_detector' && <ScamDetectorView />}
+          {/* 7. Scam & FOMO Detector Tab */}
+          {activeTab === 'scam_detector' && <ScamDetectorView />}
 
-        {/* 8. Final Mastery Challenge Tab */}
-        {activeTab === 'final_challenge' && (
-          <FinalChallengeView
-            onCompleteChallenge={(score) => {
-              if (score >= 70) {
-                handleCompleteLesson('final_mastery_assessment', score);
-              }
-            }}
-          />
-        )}
-
-        {/* 9. A-Z Glossary Tab */}
-        {activeTab === 'glossary' && <GlossaryView />}
-
-        {/* 10. AI Market Mentor Tab */}
-        {activeTab === 'mentor' && (
-          <MarketMentor
-            initialPrompt={mentorInitialPrompt}
-            onClearInitialPrompt={() => setMentorInitialPrompt(undefined)}
-            currentModuleTitle={currentModuleObj.title}
-            currentLessonTitle={currentLessonObj.title}
-            userId={effectiveUid}
-            conversations={mentorConversations}
-            activeConversationId={activeMentorConversationId}
-            onSelectConversation={handleSelectConversation}
-            onNewChat={handleNewMentorChat}
-            onRenameConversation={handleRenameMentorConversation}
-            onDeleteConversation={handleDeleteMentorConversation}
-            onClearAllConversations={handleClearAllMentorConversations}
-            messages={mentorMessages}
-            loading={mentorLoading}
-            isSwitchingConversation={isSwitchingConversation}
-            explanationMode={mentorExplanationMode}
-            onChangeExplanationMode={setMentorExplanationMode}
-            onSendMessage={handleSendMentorMessage}
-            onEditMessage={handleEditMentorMessage}
-            onDeleteMessage={handleDeleteMentorMessage}
-            onRetryMessage={handleRetryMentorMessage}
-          />
-        )}
-
-        {/* 11. Settings Tab */}
-        {activeTab === 'settings' && (
-          <SettingsView
-            profile={profile}
-            progress={progress}
-            portfolio={portfolio}
-            settings={settings}
-            currentUser={currentUser}
-            onOpenAuthModal={() => setIsAuthModalOpen(true)}
-            onUpdateSettings={(newSettings) => {
-              const updated = { ...settings, ...newSettings };
-              setSettings(updated);
-              if (currentUser && !currentUser.isGuest) saveUserSettings(currentUser.uid, updated);
-            }}
-            onUpdateProfile={(newProfile) => {
-              const updated = { ...profile, ...newProfile };
-              setProfile(updated);
-              if (newProfile.theme) {
-                const updatedTheme = newProfile.theme;
-                setTheme(updatedTheme);
-                setSettings((prev) => ({ ...prev, theme: updatedTheme }));
-                if (currentUser && !currentUser.isGuest) {
-                  saveUserSettings(currentUser.uid, { ...settings, theme: updatedTheme });
+          {/* 8. Final Mastery Challenge Tab */}
+          {activeTab === 'final_challenge' && (
+            <FinalChallengeView
+              onCompleteChallenge={(score) => {
+                if (score >= 70) {
+                  handleCompleteLesson('final_mastery_assessment', score);
                 }
-              }
-              if (currentUser && !currentUser.isGuest) {
-                saveUserProfile(currentUser.uid, updated);
-              }
-            }}
-            onResetProgress={handleResetProgress}
-            onSignOut={handleSignOut}
-            onReplayTour={() => setShowTour(true)}
-            onReplayGuidedTour={() => {
-              setActiveTab('dashboard');
-              setShowGuidedTour(true);
-            }}
-            onRestartFromBeginning={handleRestartFromBeginning}
-            onNavigateToAdmin={() => handleSelectTab('admin')}
-          />
-        )}
+              }}
+            />
+          )}
 
-        {/* 12. Admin Command Portal (Protected for designated Owner) */}
-        {activeTab === 'admin' && (
-          isOwnerAdmin(currentUser?.email) ? (
-            <AdminDashboard
-              adminEmail={currentUser?.email || ADMIN_OWNER_EMAIL}
-              onReturnToApp={() => handleSelectTab('dashboard')}
+          {/* 9. A-Z Glossary Tab */}
+          {activeTab === 'glossary' && <GlossaryView />}
+
+          {/* 10. AI Market Mentor Tab */}
+          {activeTab === 'mentor' && (
+            <MarketMentor
+              initialPrompt={mentorInitialPrompt}
+              onClearInitialPrompt={() => setMentorInitialPrompt(undefined)}
+              currentModuleTitle={currentModuleObj.title}
+              currentLessonTitle={currentLessonObj.title}
+              userId={effectiveUid}
+              conversations={mentorConversations}
+              activeConversationId={activeMentorConversationId}
+              onSelectConversation={handleSelectConversation}
+              onNewChat={handleNewMentorChat}
+              onRenameConversation={handleRenameMentorConversation}
+              onDeleteConversation={handleDeleteMentorConversation}
+              onClearAllConversations={handleClearAllMentorConversations}
+              messages={mentorMessages}
+              loading={mentorLoading}
+              isSwitchingConversation={isSwitchingConversation}
+              explanationMode={mentorExplanationMode}
+              onChangeExplanationMode={setMentorExplanationMode}
+              onSendMessage={handleSendMentorMessage}
+              onEditMessage={handleEditMentorMessage}
+              onDeleteMessage={handleDeleteMentorMessage}
+              onRetryMessage={handleRetryMentorMessage}
             />
-          ) : (
-            <AdminAccessDenied
-              currentEmail={currentUser?.email}
-              onReturnToDashboard={() => handleSelectTab('dashboard')}
+          )}
+
+          {/* 11. Settings Tab */}
+          {activeTab === 'settings' && (
+            <SettingsView
+              profile={profile}
+              progress={progress}
+              portfolio={portfolio}
+              settings={settings}
+              currentUser={currentUser}
               onOpenAuthModal={() => setIsAuthModalOpen(true)}
+              onUpdateSettings={(newSettings) => {
+                const updated = { ...settings, ...newSettings };
+                setSettings(updated);
+                if (currentUser && !currentUser.isGuest) saveUserSettings(currentUser.uid, updated);
+              }}
+              onUpdateProfile={(newProfile) => {
+                const updated = { ...profile, ...newProfile };
+                setProfile(updated);
+                if (newProfile.theme) {
+                  const updatedTheme = newProfile.theme;
+                  setTheme(updatedTheme);
+                  setSettings((prev) => ({ ...prev, theme: updatedTheme }));
+                  if (currentUser && !currentUser.isGuest) {
+                    saveUserSettings(currentUser.uid, { ...settings, theme: updatedTheme });
+                  }
+                }
+                if (currentUser && !currentUser.isGuest) {
+                  saveUserProfile(currentUser.uid, updated);
+                }
+              }}
+              onResetProgress={handleResetProgress}
+              onSignOut={handleSignOut}
+              onReplayTour={() => setShowTour(true)}
+              onReplayGuidedTour={() => {
+                setActiveTab('dashboard');
+                setShowGuidedTour(true);
+              }}
+              onRestartFromBeginning={handleRestartFromBeginning}
+              onNavigateToAdmin={() => handleSelectTab('admin')}
             />
-          )
-        )}
+          )}
+
+          {/* 12. Admin Command Portal (Protected for designated Owner) */}
+          {activeTab === 'admin' && (
+            isOwnerAdmin(currentUser?.email) ? (
+              <AdminDashboard
+                adminEmail={currentUser?.email || ADMIN_OWNER_EMAIL}
+                onReturnToApp={() => handleSelectTab('dashboard')}
+              />
+            ) : (
+              <AdminAccessDenied
+                currentEmail={currentUser?.email}
+                onReturnToDashboard={() => handleSelectTab('dashboard')}
+                onOpenAuthModal={() => setIsAuthModalOpen(true)}
+              />
+            )
+          )}
+        </Suspense>
       </NavigationLayout>
 
-      {/* Persistent Floating AI Market Mentor Shortcut across Authenticated Views */}
-      <FloatingAIMentor
-        messages={mentorMessages}
-        loading={mentorLoading}
-        hasUnreadResponse={mentorHasUnreadResponse}
-        explanationMode={mentorExplanationMode}
-        onChangeExplanationMode={setMentorExplanationMode}
-        onSendMessage={handleSendMentorMessage}
-        onRetryMessage={handleRetryMentorMessage}
-        onDeleteMessage={handleDeleteMentorMessage}
-        onDeleteConversation={() => {
-          if (activeMentorConversationId) {
-            void handleDeleteMentorConversation(activeMentorConversationId);
-          } else {
-            handleNewMentorChat();
-          }
-        }}
-        onClearUnread={() => setMentorHasUnreadResponse(false)}
-        onOpenFullMentor={() => handleOpenMentor()}
-        currentModuleTitle={currentModuleObj.title}
-        activeConversationTitle={
-          mentorConversations.find((c) => c.id === activeMentorConversationId)?.title
-        }
-        onNewChat={handleNewMentorChat}
-        isHidden={activeTab === 'mentor' || showTour}
-      />
-
-      {/* Floating Daily Market Fun Fact Popup */}
-      <FloatingMarketFunFact
-        isTourOrOnboardingActive={showTour || showGuidedTour}
-      />
-
-
-      {/* First-Time or Replayed Interactive Guided Product Tour */}
-      <InteractiveGuidedTour
-        isOpen={!profile.guidedTourCompleted || showGuidedTour}
-        activeTab={activeTab}
-        onNavigateTab={(tabId) => {
-          setActiveTab(tabId);
-          if (tabId !== 'lesson_viewer') {
-            setActiveLesson(null);
-          }
-        }}
-        onFinish={handleFinishGuidedTour}
-        onSkip={handleFinishGuidedTour}
-        onStepSidebarChange={setForceMobileSidebarOpen}
-        activeTheme={theme}
-      />
-
-      {/* Manual Replay of App Overview from Settings */}
-      {showTour && (
-        <AppOverviewTour
-          onFinish={handleCloseReplayTour}
-          onSkip={handleCloseReplayTour}
-          activeTheme={theme}
-        />
-      )}
-
-      {/* Cloud Sync Modal */}
-      <AuthModal
-        isOpen={isAuthModalOpen}
-        onClose={() => setIsAuthModalOpen(false)}
-        onContinueAsGuest={() => {
-          setIsAuthModalOpen(false);
-          setActiveTab('dashboard');
-        }}
-        onSuccess={() => {
-          setIsAuthModalOpen(false);
-          setActiveTab('dashboard');
-        }}
-      />
-
-      {/* Module Unlock Celebration Modal */}
-      {celebrationModule && (
-        <UnlockCelebrationModal
-          module={celebrationModule}
-          onStartLearning={() => {
-            const firstLesson = celebrationModule.lessons[0];
-            setCelebrationModule(null);
-            if (firstLesson) {
-              handleSelectLesson(firstLesson);
+      {/* Persistent Floating Widgets & Conditional Modals (Lazy-Loaded) */}
+      <Suspense fallback={null}>
+        <FloatingAIMentor
+          messages={mentorMessages}
+          loading={mentorLoading}
+          hasUnreadResponse={mentorHasUnreadResponse}
+          explanationMode={mentorExplanationMode}
+          onChangeExplanationMode={setMentorExplanationMode}
+          onSendMessage={handleSendMentorMessage}
+          onRetryMessage={handleRetryMentorMessage}
+          onDeleteMessage={handleDeleteMentorMessage}
+          onDeleteConversation={() => {
+            if (activeMentorConversationId) {
+              void handleDeleteMentorConversation(activeMentorConversationId);
+            } else {
+              handleNewMentorChat();
             }
           }}
-          onClose={() => setCelebrationModule(null)}
-        />
-      )}
-
-      {/* Global Feature & Course Navigation Search (⌘K / Ctrl+K / /) */}
-      <GlobalSearchModal
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        currentUser={currentUser}
-        onNavigateTab={(tabId) => {
-          handleSelectTab(tabId);
-          if (tabId !== 'lesson_viewer') {
-            setActiveLesson(null);
+          onClearUnread={() => setMentorHasUnreadResponse(false)}
+          onOpenFullMentor={() => handleOpenMentor()}
+          currentModuleTitle={currentModuleObj.title}
+          activeConversationTitle={
+            mentorConversations.find((c) => c.id === activeMentorConversationId)?.title
           }
-        }}
-        onSelectLessonById={handleSelectLessonById}
-        onTriggerAction={handleTriggerSearchAction}
-      />
-
-      {/* Permanent Accessible Detailed Product Feedback Modal */}
-      <DetailedFeedbackModal
-        isOpen={showDetailedFeedback}
-        onClose={() => setShowDetailedFeedback(false)}
-        userId={effectiveUid}
-        userName={profile.displayName}
-        userEmail={profile.email}
-      />
-
-      {/* Smart Timing Quick Experience Feedback Modal */}
-      <ExperienceFeedbackModal
-        isOpen={showExperienceFeedback}
-        onClose={() => setShowExperienceFeedback(false)}
-        userId={effectiveUid}
-        userName={profile.displayName}
-        userEmail={profile.email}
-      />
-
-      {/* Milestone Learning Comprehension Feedback Modal */}
-      {learningFeedbackTarget && (
-        <LearningFeedbackModal
-          isOpen={!!learningFeedbackTarget}
-          onClose={() => setLearningFeedbackTarget(null)}
-          lessonId={learningFeedbackTarget.lessonId}
-          lessonTitle={learningFeedbackTarget.lessonTitle}
-          stageId={learningFeedbackTarget.stageId}
-          stageTitle={learningFeedbackTarget.stageTitle}
-          userId={effectiveUid}
-          userName={profile.displayName}
-          userEmail={profile.email}
+          onNewChat={handleNewMentorChat}
+          isHidden={activeTab === 'mentor' || showTour}
         />
-      )}
+
+        <FloatingMarketFunFact
+          isTourOrOnboardingActive={showTour || showGuidedTour}
+        />
+
+        {(!profile.guidedTourCompleted || showGuidedTour) && (
+          <InteractiveGuidedTour
+            isOpen={!profile.guidedTourCompleted || showGuidedTour}
+            activeTab={activeTab}
+            onNavigateTab={(tabId) => {
+              setActiveTab(tabId);
+              if (tabId !== 'lesson_viewer') {
+                setActiveLesson(null);
+              }
+            }}
+            onFinish={handleFinishGuidedTour}
+            onSkip={handleFinishGuidedTour}
+            onStepSidebarChange={setForceMobileSidebarOpen}
+            activeTheme={theme}
+          />
+        )}
+
+        {showTour && (
+          <AppOverviewTour
+            onFinish={handleCloseReplayTour}
+            onSkip={handleCloseReplayTour}
+            activeTheme={theme}
+          />
+        )}
+
+        {isAuthModalOpen && (
+          <AuthModal
+            isOpen={isAuthModalOpen}
+            onClose={() => setIsAuthModalOpen(false)}
+            onContinueAsGuest={() => {
+              setIsAuthModalOpen(false);
+              setActiveTab('dashboard');
+            }}
+            onSuccess={() => {
+              setIsAuthModalOpen(false);
+              setActiveTab('dashboard');
+            }}
+          />
+        )}
+
+        {celebrationModule && (
+          <UnlockCelebrationModal
+            module={celebrationModule}
+            onStartLearning={() => {
+              const firstLesson = celebrationModule.lessons[0];
+              setCelebrationModule(null);
+              if (firstLesson) {
+                handleSelectLesson(firstLesson);
+              }
+            }}
+            onClose={() => setCelebrationModule(null)}
+          />
+        )}
+
+        {isSearchOpen && (
+          <GlobalSearchModal
+            isOpen={isSearchOpen}
+            onClose={() => setIsSearchOpen(false)}
+            currentUser={currentUser}
+            onNavigateTab={(tabId) => {
+              handleSelectTab(tabId);
+              if (tabId !== 'lesson_viewer') {
+                setActiveLesson(null);
+              }
+            }}
+            onSelectLessonById={handleSelectLessonById}
+            onTriggerAction={handleTriggerSearchAction}
+          />
+        )}
+
+        {showDetailedFeedback && (
+          <DetailedFeedbackModal
+            isOpen={showDetailedFeedback}
+            onClose={() => setShowDetailedFeedback(false)}
+            userId={effectiveUid}
+            userName={profile.displayName}
+            userEmail={profile.email}
+          />
+        )}
+
+        {showExperienceFeedback && (
+          <ExperienceFeedbackModal
+            isOpen={showExperienceFeedback}
+            onClose={() => setShowExperienceFeedback(false)}
+            userId={effectiveUid}
+            userName={profile.displayName}
+            userEmail={profile.email}
+          />
+        )}
+
+        {learningFeedbackTarget && (
+          <LearningFeedbackModal
+            isOpen={!!learningFeedbackTarget}
+            onClose={() => setLearningFeedbackTarget(null)}
+            lessonId={learningFeedbackTarget.lessonId}
+            lessonTitle={learningFeedbackTarget.lessonTitle}
+            stageId={learningFeedbackTarget.stageId}
+            stageTitle={learningFeedbackTarget.stageTitle}
+            userId={effectiveUid}
+            userName={profile.displayName}
+            userEmail={profile.email}
+          />
+        )}
+      </Suspense>
     </>
   );
 }
